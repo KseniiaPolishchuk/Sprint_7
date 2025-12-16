@@ -1,8 +1,8 @@
 import io.qameta.allure.Description;
-import io.restassured.RestAssured;
+import io.qameta.allure.junit4.DisplayName;
 import org.example.CreatingCourier;
 import org.example.StepsCreateAndLoginCourier;
-import org.junit.Before;
+import org.junit.After;
 import org.junit.Test;
 import static org.hamcrest.CoreMatchers.equalTo;
 
@@ -10,58 +10,68 @@ public class CreatingCourierTest {
     public static String login = "uzumaki";
     public static String password = "5421";
     public static String firstName = "Saske";
-    @Before
-    public void setUp() {
-        RestAssured.baseURI = "https://qa-scooter.praktikum-services.ru/";
-    }
+
     @Test
+    @DisplayName("Создание курьера")
     @Description("Проверка, что курьера можно создать")
     public void creatingCourier() {
         CreatingCourier creatingCourier = new CreatingCourier(login, password, firstName);
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
         stepsCreateAndLoginCourier.courierCreate(creatingCourier);
-        stepsCreateAndLoginCourier.courierDelete();
     }
     @Test
+    @DisplayName("Создание двух одинаковых курьеров")
     @Description("Проверка на невозможность создания двух одинаковых курьеров")
     public void creatingTwoIdenticalCouriers() {
         CreatingCourier creatingCourier = new CreatingCourier(login, password, firstName);
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
         stepsCreateAndLoginCourier.courierCreate(creatingCourier);
         stepsCreateAndLoginCourier.courierCreate(creatingCourier)
-                .assertThat().body("message", equalTo("Этот логин уже используется. Попробуйте другой."))
+                .statusCode(409)
                 .and()
-                .statusCode(409);
-        stepsCreateAndLoginCourier.courierDelete();
+                .assertThat().body("message", equalTo("Этот логин уже используется. Попробуйте другой."));
     }
     @Test
+    @DisplayName("Обязательные поля в создании курьера")
     @Description("Проверка, что курьера можно создать со всеми обязательными полями")
     public void creatingCourierWithRequiredFields() {
         CreatingCourier creatingCourier = new CreatingCourier(login, password, null);
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
         stepsCreateAndLoginCourier.courierCreate(creatingCourier);
-        stepsCreateAndLoginCourier.courierDelete();
     }
 
     @Test
+    @DisplayName("Правильный код и ответ")
     @Description("Проверка, что запрос возвращает правильный код и ok:true")
     public void theRequestReturnTheOkTrue() {
-        CreatingCourier creatingCourier = new CreatingCourier("chibik", "5213", "uchixa");
+        CreatingCourier creatingCourier = new CreatingCourier("chiba", "5213", "uchixa");
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
         stepsCreateAndLoginCourier.courierCreateWithCode(creatingCourier);
-        stepsCreateAndLoginCourier.courierDelete();
     }
     @Test
+    @DisplayName("Отсутствие одного из полей")
     @Description("Проверка,что если одного из полей нет, возвращается ошибка")
     public void creatingCourierWithoutLogin() {
         CreatingCourier creatingCourier = new CreatingCourier(null, password, firstName);
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
         stepsCreateAndLoginCourier.courierCreate(creatingCourier)
-                .assertThat().body("message", equalTo("Недостаточно данных для создания учетной записи"))
+                .assertThat().statusCode(400)
                 .and()
-                .statusCode(400);
+                .body("message", equalTo("Недостаточно данных для создания учетной записи"));
     }
     @Test
+    @DisplayName("Отсутствие одного из полей")
+    @Description("Проверка,что если одного из полей нет, возвращается ошибка")
+    public void creatingCourierWithoutPassword() {
+        CreatingCourier creatingCourier = new CreatingCourier(login, null, firstName);
+        StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
+        stepsCreateAndLoginCourier.courierCreate(creatingCourier)
+                .assertThat().statusCode(400)
+                .and()
+                .body("message", equalTo("Недостаточно данных для создания учетной записи"));
+    }
+    @Test
+    @DisplayName("Существующий логин")
     @Description("Проверка невозможности создания второго курьера с существующим логином")
     public void creatingCourierTwoIdenticalLogin() {
         CreatingCourier creatingCourier = new CreatingCourier(login, password, firstName);
@@ -69,9 +79,13 @@ public class CreatingCourierTest {
         stepsCreateAndLoginCourier.courierCreate(creatingCourier);
         CreatingCourier creatingCouriertwo = new CreatingCourier(login, "5432", null);
         stepsCreateAndLoginCourier.courierCreate(creatingCouriertwo)
-                .assertThat().body("message", equalTo("Этот логин уже используется. Попробуйте другой."))
+                .assertThat().statusCode(409)
                 .and()
-                .statusCode(409);
+                .body("message", equalTo("Этот логин уже используется. Попробуйте другой."));
+    }
+    @After
+    public void afterCode(){
+        StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
         stepsCreateAndLoginCourier.courierDelete();
     }
 }

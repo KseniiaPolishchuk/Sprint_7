@@ -1,22 +1,14 @@
 import io.qameta.allure.Description;
-import io.restassured.RestAssured;
-import org.junit.Before;
+import io.qameta.allure.junit4.DisplayName;
+import org.example.StepsOrder;
 import org.junit.Test;
-import static io.restassured.RestAssured.given;
-import static org.hamcrest.CoreMatchers.notNullValue;
 public class GetListOrderTest {
-    @Before
-    public void setUp() {
-        RestAssured.baseURI = "https://qa-scooter.praktikum-services.ru/";
-    }
+
     @Test
+    @DisplayName("Возвращение списка заказа")
     @Description("Проверка на возвращение в теле ответа списка заказов")
     public void orderGetList() {
-        given()
-                .get("/api/v1/orders")
-                .then()
-                .assertThat().body("orders", notNullValue())
-                .and()
-                .statusCode(200);
+        StepsOrder stepsOrder = new StepsOrder();
+        stepsOrder.getList();
     }
 }

@@ -1,8 +1,9 @@
 import io.qameta.allure.Description;
-import io.restassured.RestAssured;
+import io.qameta.allure.junit4.DisplayName;
 import org.example.CreatingCourier;
 import org.example.LoginCourier;
 import org.example.StepsCreateAndLoginCourier;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import static org.hamcrest.CoreMatchers.equalTo;
@@ -13,67 +14,88 @@ public class LoginCourierTest {
     public static String password = "5421";
     public static String firstName = "Saske";
     @Before
-    public void setUp() {
-        RestAssured.baseURI = "https://qa-scooter.praktikum-services.ru/";
+    public void creatingCourier(){
+        CreatingCourier creatingCourier = new CreatingCourier(login, password, firstName);
+        StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
+        stepsCreateAndLoginCourier.courierCreate(creatingCourier);
     }
     @Test
+    @DisplayName("Авторизация курьера")
     @Description("Проверка на возможность авторизации курьера")
     public void courierLogin() {
-        CreatingCourier creatingCourier = new CreatingCourier(login, password, firstName);
         LoginCourier loginCourier = new LoginCourier(login, password);
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
-        stepsCreateAndLoginCourier.courierCreate(creatingCourier);
         stepsCreateAndLoginCourier.courierLogin(loginCourier);
-        stepsCreateAndLoginCourier.courierDelete();
     }
     @Test
+    @DisplayName("Авторизация без логина")
     @Description("Проверка, что авторизация без поля возвращается ошибка")
     public void courierLoginWithoutLogin() {
-        CreatingCourier creatingCourier = new CreatingCourier(login, password, firstName);
         LoginCourier loginCourier = new LoginCourier(null, password);
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
-        stepsCreateAndLoginCourier.courierCreate(creatingCourier);
         stepsCreateAndLoginCourier.courierLogin(loginCourier)
-                .assertThat().body("message", equalTo("Недостаточно данных для входа"))
+                .assertThat().statusCode(400)
                 .and()
-                .statusCode(400);
-        stepsCreateAndLoginCourier.courierDelete();
+                .body("message", equalTo("Недостаточно данных для входа"));
     }
     @Test
+    @DisplayName("Авторизация без пароля")
+    @Description("Проверка, что авторизация без поля возвращается ошибка")
+    public void courierLoginWithoutPassword() {
+        LoginCourier loginCourier = new LoginCourier(login, null);
+        StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
+        stepsCreateAndLoginCourier.courierLogin(loginCourier)
+                .assertThat().statusCode(400)
+                .and()
+                .body("message", equalTo("Недостаточно данных для входа"));
+    }
+    @Test
+    @DisplayName("Авторизация с неправильным логином")
     @Description("Проверка на возвращение ошибки при неправильном логине")
     public void courierLoginWithWrongLogin() {
-        CreatingCourier creatingCourier = new CreatingCourier(login, password, firstName);
         LoginCourier loginCourier = new LoginCourier("uzumaka", password);
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
-        stepsCreateAndLoginCourier.courierCreate(creatingCourier);
         stepsCreateAndLoginCourier.courierLogin(loginCourier)
-                .assertThat().body("message", equalTo("Учетная запись не найдена"))
+                .assertThat().statusCode(404)
                 .and()
-                .statusCode(404);
-        stepsCreateAndLoginCourier.courierDelete();
+                .body("message", equalTo("Учетная запись не найдена"));
     }
     @Test
+    @DisplayName("Авторизация с неправильным паролем")
+    @Description("Проверка на возвращение ошибки при неправильном пароле")
+    public void courierLoginWithWrongPassword() {
+        LoginCourier loginCourier = new LoginCourier(login, "3241");
+        StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
+        stepsCreateAndLoginCourier.courierLogin(loginCourier)
+                .assertThat().statusCode(404)
+                .and()
+                .body("message", equalTo("Учетная запись не найдена"));
+    }
+    @Test
+    @DisplayName("Авторизация несуществующего пользователя")
     @Description("Проверка, при авторизации под несуществующим пользователем возвращается ошибка")
     public void courierLoginWithNonExistentCredential () {
         LoginCourier loginCourier = new LoginCourier("kiba", "4356");
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
         stepsCreateAndLoginCourier.courierLogin(loginCourier)
-                .assertThat().body("message", equalTo("Учетная запись не найдена"))
+                .assertThat().statusCode(404)
                 .and()
-                .statusCode(404);
-        stepsCreateAndLoginCourier.courierDelete();
+                .body("message", equalTo("Учетная запись не найдена"));
     }
     @Test
+    @DisplayName("Авторизация с успешным id")
     @Description("Проверка, успешный запрос возвращает id")
     public void courierLoginReturnId() {
-        CreatingCourier creatingCourier = new CreatingCourier(login, password, firstName);
         LoginCourier loginCourier = new LoginCourier(login, password);
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
-        stepsCreateAndLoginCourier.courierCreate(creatingCourier);
         stepsCreateAndLoginCourier.courierLogin(loginCourier)
-                .assertThat().body("id", notNullValue())
+                .assertThat().statusCode(200)
                 .and()
-                .statusCode(200);
+                .body("id", notNullValue());
+    }
+    @After
+    public void afterCode(){
+        StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
         stepsCreateAndLoginCourier.courierDelete();
     }
 }

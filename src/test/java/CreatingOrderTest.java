@@ -1,8 +1,7 @@
 import io.qameta.allure.Description;
-import io.restassured.RestAssured;
+import io.qameta.allure.junit4.DisplayName;
 import org.example.CreatingOrder;
 import org.example.StepsOrder;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
@@ -23,24 +22,15 @@ public class CreatingOrderTest {
                 {List.of()}
         };
     }
-    @Before
-    public void setUp() {
-        RestAssured.baseURI = "https://qa-scooter.praktikum-services.ru/";
-    }
+
     @Test
-    @Description("Проверка на создание заказа")
+    @DisplayName("Создание заказа")
+    @Description("Проверка на создание заказа и содержание в теле ответа track")
     public void orderCreate() {
         CreatingOrder creatingOrder = new CreatingOrder(color);
         StepsOrder stepsOrder = new StepsOrder();
-        stepsOrder.orderCreate(creatingOrder);
-
-    }
-    @Test
-    @Description("Проверка на содержание в теле ответа track")
-    public void trackBody() {
-        CreatingOrder creatingOrder = new CreatingOrder(color);
-        StepsOrder stepsOrder = new StepsOrder();
         stepsOrder.bodyTrack(creatingOrder);
+        stepsOrder.cancelOrder();
 
     }
 
