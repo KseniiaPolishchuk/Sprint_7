@@ -44,15 +44,17 @@ public class CreatingCourierTest {
     @DisplayName("Правильный код и ответ")
     @Description("Проверка, что запрос возвращает правильный код и ok:true")
     public void theRequestReturnTheOkTrue() {
-        CreatingCourier creatingCourier = new CreatingCourier("chiba", "5213", "uchixa");
+        CreatingCourier creatingCourier = new CreatingCourier("chibas", "5213", "uchixa");
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
-        stepsCreateAndLoginCourier.courierCreateWithCode(creatingCourier);
+        stepsCreateAndLoginCourier.courierCreateWithCode(creatingCourier)
+                .assertThat().statusCode(201)
+                .and().body("ok", equalTo(true));
     }
     @Test
-    @DisplayName("Отсутствие одного из полей")
+    @DisplayName("Отсутствие одного из полей - пароль")
     @Description("Проверка,что если одного из полей нет, возвращается ошибка")
-    public void creatingCourierWithoutLogin() {
-        CreatingCourier creatingCourier = new CreatingCourier(null, password, firstName);
+    public void creatingCourierWithoutPassword() {
+        CreatingCourier creatingCourier = new CreatingCourier(login, null, firstName);
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
         stepsCreateAndLoginCourier.courierCreate(creatingCourier)
                 .assertThat().statusCode(400)
@@ -60,10 +62,10 @@ public class CreatingCourierTest {
                 .body("message", equalTo("Недостаточно данных для создания учетной записи"));
     }
     @Test
-    @DisplayName("Отсутствие одного из полей")
+    @DisplayName("Отсутствие одного из полей - логин")
     @Description("Проверка,что если одного из полей нет, возвращается ошибка")
-    public void creatingCourierWithoutPassword() {
-        CreatingCourier creatingCourier = new CreatingCourier(login, null, firstName);
+    public void creatingCourierWithoutLogin() {
+        CreatingCourier creatingCourier = new CreatingCourier(null, password, firstName);
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
         stepsCreateAndLoginCourier.courierCreate(creatingCourier)
                 .assertThat().statusCode(400)

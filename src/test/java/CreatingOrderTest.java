@@ -2,10 +2,13 @@ import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import org.example.CreatingOrder;
 import org.example.StepsOrder;
+import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import java.util.List;
+
+import static org.hamcrest.CoreMatchers.notNullValue;
 
 @RunWith(Parameterized.class)
 public class CreatingOrderTest {
@@ -29,9 +32,16 @@ public class CreatingOrderTest {
     public void orderCreate() {
         CreatingOrder creatingOrder = new CreatingOrder(color);
         StepsOrder stepsOrder = new StepsOrder();
-        stepsOrder.bodyTrack(creatingOrder);
-        stepsOrder.cancelOrder();
+        stepsOrder.bodyTrack(creatingOrder)
+                .assertThat().statusCode(201)
+                .and()
+                .body("track", notNullValue());
 
+    }
+    @After
+    public void afterCode(){
+        StepsOrder stepsOrder = new StepsOrder();
+        stepsOrder.cancelOrder();
     }
 
 }

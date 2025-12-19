@@ -4,7 +4,6 @@ import io.restassured.response.ValidatableResponse;
 
 import static org.example.Endpoints.*;
 import static org.example.StepsCreateAndLoginCourier.requestSpecification;
-import static org.hamcrest.CoreMatchers.notNullValue;
 
 public class StepsOrder {
 
@@ -13,11 +12,7 @@ public class StepsOrder {
         return  requestSpecification()
                 .body(creatingOrder)
                 .post(CREATE_ORDER)
-                .then()
-                .assertThat().statusCode(201)
-                .and()
-                .body("track", notNullValue());
-
+                .then();
     }
     @Step("Отмена заказа")
     public ValidatableResponse cancelOrder() {
@@ -25,17 +20,11 @@ public class StepsOrder {
                 .when()
                 .put(DELETE_ORDER)
                 .then();
-
     }
     @Step("Создание нового заказа и проверка на содержание track")
     public ValidatableResponse getList() {
         return  requestSpecification()
                 .get(GET_LIST_ORDER)
-                .then()
-                .statusCode(200)
-                .and()
-                .assertThat().body("orders", notNullValue());
-
-
+                .then();
     }
 }

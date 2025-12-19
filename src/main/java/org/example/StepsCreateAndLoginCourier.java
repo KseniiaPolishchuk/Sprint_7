@@ -6,7 +6,6 @@ import io.restassured.specification.RequestSpecification;
 
 import static io.restassured.RestAssured.given;
 import static org.example.Endpoints.*;
-import static org.hamcrest.CoreMatchers.equalTo;
 
 public class StepsCreateAndLoginCourier {
     public static RequestSpecification requestSpecification() {
@@ -27,9 +26,7 @@ public class StepsCreateAndLoginCourier {
         return  requestSpecification()
                 .body(creatingCourier)
                 .post(CREATE_COURIER)
-                .then()
-                .assertThat().statusCode(201)
-                .and().body("ok", equalTo(true));
+                .then();
     }
     @Step("Логин курьера")
     public ValidatableResponse courierLogin(LoginCourier loginCourier) {

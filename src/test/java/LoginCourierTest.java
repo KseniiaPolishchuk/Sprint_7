@@ -28,17 +28,6 @@ public class LoginCourierTest {
         stepsCreateAndLoginCourier.courierLogin(loginCourier);
     }
     @Test
-    @DisplayName("Авторизация без логина")
-    @Description("Проверка, что авторизация без поля возвращается ошибка")
-    public void courierLoginWithoutLogin() {
-        LoginCourier loginCourier = new LoginCourier(null, password);
-        StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
-        stepsCreateAndLoginCourier.courierLogin(loginCourier)
-                .assertThat().statusCode(400)
-                .and()
-                .body("message", equalTo("Недостаточно данных для входа"));
-    }
-    @Test
     @DisplayName("Авторизация без пароля")
     @Description("Проверка, что авторизация без поля возвращается ошибка")
     public void courierLoginWithoutPassword() {
@@ -50,10 +39,21 @@ public class LoginCourierTest {
                 .body("message", equalTo("Недостаточно данных для входа"));
     }
     @Test
-    @DisplayName("Авторизация с неправильным логином")
-    @Description("Проверка на возвращение ошибки при неправильном логине")
-    public void courierLoginWithWrongLogin() {
-        LoginCourier loginCourier = new LoginCourier("uzumaka", password);
+    @DisplayName("Авторизация без логина")
+    @Description("Проверка, что авторизация без поля возвращается ошибка")
+    public void courierLoginWithoutLogin() {
+        LoginCourier loginCourier = new LoginCourier(null, password);
+        StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
+        stepsCreateAndLoginCourier.courierLogin(loginCourier)
+                .assertThat().statusCode(400)
+                .and()
+                .body("message", equalTo("Недостаточно данных для входа"));
+    }
+    @Test
+    @DisplayName("Авторизация с неправильным паролем")
+    @Description("Проверка на возвращение ошибки при неправильном пароле")
+    public void courierLoginWithWrongPassword() {
+        LoginCourier loginCourier = new LoginCourier(login, "3241");
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
         stepsCreateAndLoginCourier.courierLogin(loginCourier)
                 .assertThat().statusCode(404)
@@ -61,10 +61,10 @@ public class LoginCourierTest {
                 .body("message", equalTo("Учетная запись не найдена"));
     }
     @Test
-    @DisplayName("Авторизация с неправильным паролем")
-    @Description("Проверка на возвращение ошибки при неправильном пароле")
-    public void courierLoginWithWrongPassword() {
-        LoginCourier loginCourier = new LoginCourier(login, "3241");
+    @DisplayName("Авторизация с неверным логином")
+    @Description("Проверка на возвращение ошибки при неверном логине")
+    public void courierLoginWithWrongLogin() {
+        LoginCourier loginCourier = new LoginCourier("uchixa", password);
         StepsCreateAndLoginCourier stepsCreateAndLoginCourier = new StepsCreateAndLoginCourier();
         stepsCreateAndLoginCourier.courierLogin(loginCourier)
                 .assertThat().statusCode(404)
